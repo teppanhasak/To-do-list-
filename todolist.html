@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Checklist — To-Do</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Space+Grotesk:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper: #EEF1F6;
+    --paper-line: #D7DCE8;
+    --ink: #22304A;
+    --ink-soft: #66708A;
+    --accent: #FF5D73;
+    --accent-soft: #FFE1E5;
+    --done: #2FBF71;
+    --done-soft: #DCF6E8;
+  }
+
+  *{ box-sizing: border-box; }
+
+  body{
+    margin:0;
+    min-height:100vh;
+    background: var(--paper);
+    background-image:
+      linear-gradient(var(--paper-line) 1px, transparent 1px);
+    background-size: 100% 42px;
+    font-family: 'Space Grotesk', sans-serif;
+    color: var(--ink);
+    display:flex;
+    justify-content:center;
+    padding: 48px 20px;
+  }
+
+  .sheet{
+    width:100%;
+    max-width: 480px;
+  }
+
+  header{
+    display:flex;
+    justify-content:space-between;
+    align-items:flex-end;
+    margin-bottom: 28px;
+    padding-bottom: 14px;
+    border-bottom: 2px solid var(--ink);
+  }
+
+  h1{
+    font-family:'Fraunces', serif;
+    font-weight:600;
+    font-size: 2.1rem;
+    margin:0;
+    letter-spacing:-0.5px;
+  }
+
+  #date{
+    font-size:0.8rem;
+    color: var(--ink-soft);
+    text-transform:uppercase;
+    letter-spacing:1px;
+  }
+
+  .input-row{
+    display:flex;
+    gap:8px;
+    margin-bottom: 24px;
+  }
+
+  #task-input{
+    flex:1;
+    border: 2px solid var(--ink);
+    background: white;
+    border-radius: 10px;
+    padding: 12px 14px;
+    font-family:inherit;
+    font-size: 0.95rem;
+    color: var(--ink);
+    outline:none;
+    transition: box-shadow 0.15s ease;
+  }
+  #task-input:focus{
+    box-shadow: 3px 3px 0 var(--ink);
+  }
+
+  #add-btn{
+    border: 2px solid var(--ink);
+    background: var(--accent);
+    color: white;
+    font-family:inherit;
+    font-weight: 600;
+    font-size: 1.3rem;
+    line-height:1;
+    width: 46px;
+    border-radius: 10px;
+    cursor:pointer;
+    transition: transform 0.1s ease;
+  }
+  #add-btn:hover{ transform: translateY(-2px); }
+  #add-btn:active{ transform: translateY(0); }
+
+  ul#list{
+    list-style:none;
+    margin:0;
+    padding:0;
+  }
+
+  li{
+    display:flex;
+    align-items:center;
+    gap:12px;
+    padding: 13px 4px;
+    border-bottom: 1px dashed var(--paper-line);
+    animation: appear 0.2s ease;
+  }
+
+  @keyframes appear{
+    from{ opacity:0; transform: translateX(-6px); }
+    to{ opacity:1; transform: translateX(0); }
+  }
+
+  .checkbox{
+    flex-shrink:0;
+    width: 22px;
+    height: 22px;
+    border-radius: 6px;
+    border: 2px solid var(--ink);
+    cursor:pointer;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    background:white;
+  }
+
+  .checkbox svg{
+    width: 14px;
+    height: 14px;
+    stroke: var(--done);
+    stroke-width: 3;
+    fill:none;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-dasharray: 20;
+    stroke-dashoffset: 20;
+    transition: stroke-dashoffset 0.25s ease;
+  }
+
+  li.done .checkbox{
+    background: var(--done-soft);
+    border-color: var(--done);
+  }
+  li.done .checkbox svg{
+    stroke-dashoffset: 0;
+  }
+
+  .task-text{
+    flex:1;
+    font-size: 0.95rem;
+    word-break: break-word;
+  }
+  li.done .task-text{
+    color: var(--ink-soft);
+    text-decoration: line-through;
+    text-decoration-color: var(--done);
+  }
+
+  .delete-btn{
+    flex-shrink:0;
+    background:none;
+    border:none;
+    color: var(--ink-soft);
+    font-size: 1.1rem;
+    cursor:pointer;
+    padding: 4px 6px;
+    border-radius: 6px;
+    opacity: 0;
+    transition: opacity 0.15s ease, background 0.15s ease, color 0.15s ease;
+  }
+  li:hover .delete-btn{ opacity: 1; }
+  .delete-btn:hover{ background: var(--accent-soft); color: var(--accent); }
+
+  #empty-msg{
+    text-align:center;
+    color: var(--ink-soft);
+    font-size: 0.9rem;
+    padding: 40px 0;
+  }
+
+  footer{
+    margin-top: 20px;
+    padding-top: 14px;
+    border-top: 1px solid var(--paper-line);
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    font-size: 0.82rem;
+    color: var(--ink-soft);
+  }
+
+  #clear-done{
+    background:none;
+    border:none;
+    color: var(--ink-soft);
+    text-decoration: underline;
+    cursor:pointer;
+    font-family:inherit;
+    font-size: 0.82rem;
+  }
+  #clear-done:hover{ color: var(--accent); }
+</style>
+</head>
+<body>
+
+<div class="sheet">
+  <header>
+    <h1>Checklist</h1>
+    <span id="date"></span>
+  </header>
+
+  <div class="input-row">
+    <input id="task-input" type="text" placeholder="What needs doing?" maxlength="120">
+    <button id="add-btn" aria-label="Add task">+</button>
+  </div>
+
+  <ul id="list"></ul>
+  <p id="empty-msg">Nothing on the list yet. Add your first task above.</p>
+
+  <footer>
+    <span id="counter">0 tasks left</span>
+    <button id="clear-done">Clear completed</button>
+  </footer>
+</div>
+
+<script>
+  // ---- Grab elements we need ----
+  const input     = document.getElementById('task-input');
+  const addBtn    = document.getElementById('add-btn');
+  const list      = document.getElementById('list');
+  const emptyMsg  = document.getElementById('empty-msg');
+  const counter   = document.getElementById('counter');
+  const clearBtn  = document.getElementById('clear-done');
+  const dateEl    = document.getElementById('date');
+
+  // Show today's date at the top
+  dateEl.textContent = new Date().toLocaleDateString('en-US', {
+    weekday: 'long', month: 'short', day: 'numeric'
+  });
+
+  // ---- Load saved tasks from localStorage (or start empty) ----
+  // Each task looks like: { id: 123, text: "Buy milk", done: false }
+  let tasks = JSON.parse(localStorage.getItem('tasks') || '[]');
+
+  // Save the current tasks array to localStorage
+  function saveTasks() {
+    localStorage.setItem('tasks', JSON.stringify(tasks));
+  }
+
+  // Re-draw the whole list based on the tasks array
+  function render() {
+    list.innerHTML = '';
+
+    if (tasks.length === 0) {
+      emptyMsg.style.display = 'block';
+    } else {
+      emptyMsg.style.display = 'none';
+    }
+
+    tasks.forEach(task => {
+      const li = document.createElement('li');
+      li.className = task.done ? 'done' : '';
+
+      li.innerHTML = `
+        <div class="checkbox" data-id="${task.id}">
+          <svg viewBox="0 0 24 24"><path d="M4 12l6 6L20 6"/></svg>
+        </div>
+        <span class="task-text">${escapeHtml(task.text)}</span>
+        <button class="delete-btn" data-id="${task.id}">✕</button>
+      `;
+      list.appendChild(li);
+    });
+
+    const remaining = tasks.filter(t => !t.done).length;
+    counter.textContent = `${remaining} task${remaining === 1 ? '' : 's'} left`;
+  }
+
+  // Prevent someone typing HTML tags from breaking the layout
+  function escapeHtml(str) {
+    const div = document.createElement('div');
+    div.textContent = str;
+    return div.innerHTML;
+  }
+
+  // ---- Add a new task ----
+  function addTask() {
+    const text = input.value.trim();
+    if (text === '') return;
+
+    tasks.push({ id: Date.now(), text: text, done: false });
+    input.value = '';
+    saveTasks();
+    render();
+  }
+
+  addBtn.addEventListener('click', addTask);
+  input.addEventListener('keydown', e => {
+    if (e.key === 'Enter') addTask();
+  });
+
+  // ---- Toggle done / delete (using event delegation on the list) ----
+  list.addEventListener('click', e => {
+    const id = Number(e.target.closest('[data-id]')?.dataset.id);
+    if (!id) return;
+
+    if (e.target.closest('.checkbox')) {
+      const task = tasks.find(t => t.id === id);
+      task.done = !task.done;
+      saveTasks();
+      render();
+    }
+
+    if (e.target.closest('.delete-btn')) {
+      tasks = tasks.filter(t => t.id !== id);
+      saveTasks();
+      render();
+    }
+  });
+
+  // ---- Clear all completed tasks ----
+  clearBtn.addEventListener('click', () => {
+    tasks = tasks.filter(t => !t.done);
+    saveTasks();
+    render();
+  });
+
+  // First paint
+  render();
+</script>
+
+</body>
+</html>
